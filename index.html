@@ -1,0 +1,1958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Academy Pro — Management System</title>
+<style>
+/* ================= BASE ================= */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#eef2f9;
+  --surface:#ffffff;
+  --ink:#0f172a;
+  --muted:#64748b;
+  --line:#e2e8f0;
+  --brand:#4f46e5;
+  --brand2:#7c3aed;
+  --green:#10b981;
+  --red:#ef4444;
+  --amber:#f59e0b;
+  --blue:#3b82f6;
+  --teal:#06b6d4;
+  --radius:18px;
+  --shadow:0 10px 30px rgba(15,23,42,.08);
+  --shadow-lg:0 20px 45px rgba(15,23,42,.14);
+}
+html,body{height:100%}
+body{
+  font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  font-size:15.5px;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+input,select,textarea{font-family:inherit}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#c7d2fe;border-radius:10px}
+::-webkit-scrollbar-thumb:hover{background:#a5b4fc}
+
+/* ================= LAYOUT ================= */
+.app{display:flex;min-height:100vh}
+
+/* -------- SIDEBAR -------- */
+.sidebar{
+  width:278px;flex-shrink:0;
+  background:linear-gradient(175deg,#1e1b4b 0%,#312e81 45%,#4c1d95 100%);
+  color:#e0e7ff;
+  position:fixed;top:0;left:0;bottom:0;
+  display:flex;flex-direction:column;
+  padding:24px 16px 18px;
+  gap:22px;
+  overflow-y:auto;
+  z-index:100;
+  transition:transform .32s cubic-bezier(.4,0,.2,1);
+  box-shadow:6px 0 30px rgba(30,27,75,.18);
+}
+.sidebar::before{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(circle at 90% 5%,rgba(139,92,246,.35),transparent 45%),
+             radial-gradient(circle at 0% 90%,rgba(59,130,246,.28),transparent 45%);
+  pointer-events:none;
+}
+.brand{display:flex;align-items:center;gap:13px;position:relative;z-index:1;padding:0 6px}
+.logo{
+  width:50px;height:50px;border-radius:15px;
+  background:linear-gradient(135deg,#818cf8,#c084fc);
+  display:grid;place-items:center;
+  font-weight:800;font-size:23px;color:#fff;
+  box-shadow:0 8px 22px rgba(129,140,248,.45);
+  animation:pulseLogo 3.5s ease-in-out infinite;
+}
+@keyframes pulseLogo{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.brand h1{font-size:19px;letter-spacing:.4px;color:#fff;font-weight:800}
+.brand span{font-size:11.5px;color:#a5b4fc;letter-spacing:1.6px;text-transform:uppercase;font-weight:600}
+
+.nav{display:flex;flex-direction:column;gap:6px;position:relative;z-index:1}
+.nav-item{
+  display:flex;align-items:center;gap:13px;
+  padding:13px 15px;border-radius:13px;
+  color:#c7d2fe;font-size:15px;font-weight:600;
+  text-align:left;width:100%;
+  transition:all .22s ease;
+  position:relative;
+}
+.nav-item .ico{font-size:19px;width:24px;text-align:center}
+.nav-item:hover{background:rgba(255,255,255,.09);color:#fff;transform:translateX(3px)}
+.nav-item.active{
+  background:linear-gradient(90deg,rgba(255,255,255,.22),rgba(255,255,255,.06));
+  color:#fff;
+  box-shadow:0 6px 18px rgba(0,0,0,.18);
+}
+.nav-item.active::before{
+  content:"";position:absolute;left:-16px;top:50%;transform:translateY(-50%);
+  width:5px;height:26px;border-radius:0 6px 6px 0;
+  background:linear-gradient(180deg,#a78bfa,#818cf8);
+}
+.side-foot{margin-top:auto;position:relative;z-index:1;display:flex;flex-direction:column;gap:9px}
+.side-foot p{font-size:11.5px;color:#a5b4fc;text-align:center;letter-spacing:.3px}
+
+/* -------- MAIN -------- */
+.main{margin-left:278px;flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{
+  position:sticky;top:0;z-index:60;
+  display:flex;align-items:center;gap:16px;
+  padding:18px 30px;
+  background:rgba(238,242,249,.82);
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(226,232,240,.9);
+}
+.topbar h2{font-size:25px;font-weight:800;letter-spacing:-.4px}
+.topbar p{font-size:13.5px;color:var(--muted);margin-top:2px}
+.menu-btn{display:none;font-size:24px;color:var(--brand);padding:4px 8px;border-radius:10px}
+.date-chip{
+  margin-left:auto;
+  background:#fff;border:1px solid var(--line);
+  padding:10px 18px;border-radius:12px;
+  font-size:13.5px;font-weight:700;color:#334155;
+  box-shadow:var(--shadow);
+  white-space:nowrap;
+}
+.content{padding:26px 30px 60px;display:flex;flex-direction:column;gap:24px}
+
+/* -------- PAGES -------- */
+.page{display:none;flex-direction:column;gap:24px}
+.page.active{display:flex;animation:fadeUp .38s cubic-bezier(.2,.8,.3,1)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+/* -------- PANELS -------- */
+.panel{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:22px 24px;
+  box-shadow:var(--shadow);
+  animation:fadeUp .4s ease both;
+}
+.panel-head{
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  margin-bottom:18px;
+}
+.panel-head h3{font-size:17.5px;font-weight:800;letter-spacing:-.2px}
+.panel-head .hint{margin-left:auto;font-size:12.5px;color:var(--muted);font-weight:600}
+.filters{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+
+/* -------- STAT CARDS -------- */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:18px}
+.stat-card{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:20px 22px;
+  display:flex;align-items:center;gap:16px;
+  box-shadow:var(--shadow);
+  transition:transform .25s ease,box-shadow .25s ease;
+  animation:fadeUp .45s ease both;
+  position:relative;overflow:hidden;
+}
+.stat-card::after{
+  content:"";position:absolute;right:-30px;top:-30px;
+  width:100px;height:100px;border-radius:50%;
+  background:currentColor;opacity:.07;
+}
+.stat-card:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg)}
+.stat-card:nth-child(1){animation-delay:.02s}
+.stat-card:nth-child(2){animation-delay:.08s}
+.stat-card:nth-child(3){animation-delay:.14s}
+.stat-card:nth-child(4){animation-delay:.2s}
+.stat-card:nth-child(5){animation-delay:.26s}
+.stat-ico{
+  width:54px;height:54px;flex-shrink:0;border-radius:16px;
+  display:grid;place-items:center;font-size:25px;color:#fff;
+}
+.stat-card p{font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.7px}
+.stat-card h3{font-size:24px;font-weight:800;margin-top:5px;letter-spacing:-.6px}
+.stat-card .sub{font-size:12px;color:var(--muted);font-weight:600;display:block;margin-top:2px}
+.stat-card.blue{color:var(--blue)} .stat-card.blue .stat-ico{background:linear-gradient(135deg,#60a5fa,#3b82f6)}
+.stat-card.green{color:var(--green)} .stat-card.green .stat-ico{background:linear-gradient(135deg,#34d399,#10b981)}
+.stat-card.purple{color:var(--brand2)} .stat-card.purple .stat-ico{background:linear-gradient(135deg,#a78bfa,#7c3aed)}
+.stat-card.amber{color:var(--amber)} .stat-card.amber .stat-ico{background:linear-gradient(135deg,#fbbf24,#f59e0b)}
+.stat-card.teal{color:var(--teal)} .stat-card.teal .stat-ico{background:linear-gradient(135deg,#22d3ee,#06b6d4)}
+
+/* -------- GRID -------- */
+.grid-2{display:grid;grid-template-columns:1.35fr 1fr;gap:24px}
+@media(max-width:1100px){.grid-2{grid-template-columns:1fr}}
+
+/* -------- FORM -------- */
+.form-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  gap:16px;align-items:end;
+}
+.field{display:flex;flex-direction:column;gap:7px}
+.field label{font-size:12.5px;font-weight:700;color:#475569;letter-spacing:.3px}
+.field.actions{flex-direction:row;gap:10px;align-items:center}
+.input{
+  width:100%;padding:12px 14px;
+  border:1.6px solid var(--line);border-radius:12px;
+  font-size:14.5px;color:var(--ink);background:#f8fafc;
+  transition:all .2s ease;outline:none;
+}
+.input:focus{border-color:var(--brand);background:#fff;box-shadow:0 0 0 4px rgba(79,70,229,.12)}
+.input.sm{padding:9px 12px;font-size:13.5px;border-radius:10px;width:auto;min-width:150px}
+select.input{cursor:pointer}
+
+/* -------- BUTTONS -------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:12px 22px;border-radius:12px;
+  font-size:14.5px;font-weight:700;
+  transition:all .2s ease;white-space:nowrap;
+}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(135deg,#6366f1,#7c3aed);color:#fff;box-shadow:0 8px 20px rgba(99,102,241,.35)}
+.btn.primary:hover{box-shadow:0 12px 26px rgba(99,102,241,.45);transform:translateY(-2px)}
+.btn.ghost{background:#f1f5f9;color:#475569;border:1.5px solid var(--line)}
+.btn.ghost:hover{background:#e2e8f0}
+.btn.danger{background:#fee2e2;color:#b91c1c;border:1.5px solid #fecaca}
+.btn.danger:hover{background:#fecaca}
+.btn.success{background:linear-gradient(135deg,#34d399,#10b981);color:#fff;box-shadow:0 8px 20px rgba(16,185,129,.32)}
+.btn.success:hover{transform:translateY(-2px)}
+.btn.xs{padding:7px 13px;font-size:12.5px;border-radius:9px}
+.btn.small{padding:9px 14px;font-size:13px;border-radius:10px;width:100%}
+.btn.side{background:rgba(255,255,255,.12);color:#e0e7ff;border:1px solid rgba(255,255,255,.18)}
+.btn.side:hover{background:rgba(255,255,255,.22)}
+
+/* -------- TABLE -------- */
+.table-wrap{overflow-x:auto;border-radius:14px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:640px}
+thead th{
+  background:#f8fafc;
+  padding:14px 16px;text-align:left;
+  font-size:11.5px;font-weight:800;color:#64748b;
+  text-transform:uppercase;letter-spacing:.8px;
+  border-bottom:1.6px solid var(--line);
+  white-space:nowrap;
+}
+tbody td{padding:13px 16px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+tbody tr{transition:background .18s ease}
+tbody tr:hover{background:#f8fafc}
+tbody tr:last-child td{border-bottom:none}
+td.empty{text-align:center;color:var(--muted);padding:36px 16px;font-size:14px}
+.row-actions{display:flex;gap:7px;flex-wrap:wrap}
+tfoot td{padding:14px 16px;font-weight:800;background:#f8fafc;border-top:2px solid var(--line)}
+
+/* -------- PILLS / BADGES -------- */
+.pill{
+  display:inline-block;padding:5px 12px;border-radius:999px;
+  font-size:12px;font-weight:800;letter-spacing:.3px;
+  background:#eef2ff;color:#4338ca;
+}
+.pill.green{background:#dcfce7;color:#15803d}
+.pill.red{background:#fee2e2;color:#b91c1c}
+.pill.amber{background:#fef3c7;color:#b45309}
+.pill.gray{background:#f1f5f9;color:#64748b}
+
+/* -------- CHART -------- */
+.chart{
+  display:flex;align-items:flex-end;gap:12px;
+  height:230px;padding-top:26px;
+}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;height:100%}
+.bar-val{font-size:11.5px;font-weight:800;color:#475569;white-space:nowrap}
+.bar{
+  width:100%;max-width:54px;border-radius:10px 10px 5px 5px;
+  background:linear-gradient(180deg,#a78bfa,#6366f1);
+  transition:height .7s cubic-bezier(.2,.8,.3,1);
+  box-shadow:0 6px 16px rgba(99,102,241,.28);
+  min-height:6px;
+}
+.bar-lbl{font-size:12px;font-weight:700;color:var(--muted)}
+
+/* -------- THREE MONTHS -------- */
+.three-months{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.mini-month{
+  border:1.6px solid var(--line);border-radius:15px;padding:18px 20px;
+  background:linear-gradient(150deg,#f8fafc,#fff);
+  transition:all .25s ease;
+}
+.mini-month:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:#c7d2fe}
+.mini-month .mm-title{font-size:13px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.9px}
+.mini-month .mm-amt{font-size:24px;font-weight:800;margin:8px 0 4px;color:var(--brand)}
+.mini-month .mm-sub{font-size:12.5px;color:var(--muted);font-weight:600}
+
+/* -------- CLASS CARDS -------- */
+.class-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:18px}
+.class-card{
+  border:1.8px solid var(--line);border-radius:16px;padding:20px;
+  background:#fff;cursor:pointer;transition:all .25s ease;
+}
+.class-card:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg);border-color:#a5b4fc}
+.class-card.active{border-color:var(--brand);background:linear-gradient(150deg,#eef2ff,#fff);box-shadow:0 10px 26px rgba(79,70,229,.16)}
+.cc-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+.cc-top h4{font-size:17px;font-weight:800;letter-spacing:-.3px}
+.cc-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.cc-grid div{display:flex;flex-direction:column;gap:4px}
+.cc-grid span{font-size:10.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.cc-grid strong{font-size:14px;font-weight:800;color:#1e293b}
+.cc-grid strong.green{color:var(--green)}
+
+/* -------- ATTENDANCE -------- */
+.att-row{
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:13px 16px;border-bottom:1px solid #f1f5f9;
+  transition:background .18s ease;
+}
+.att-row:hover{background:#f8fafc}
+.att-row:last-child{border-bottom:none}
+.att-info{flex:1;min-width:180px}
+.att-info strong{display:block;font-size:14.5px;font-weight:800}
+.att-info span{font-size:12px;color:var(--muted);font-weight:600}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg-btn{
+  padding:8px 14px;border-radius:10px;font-size:12.5px;font-weight:800;
+  background:#f1f5f9;color:#64748b;border:1.6px solid transparent;
+  transition:all .18s ease;
+}
+.seg-btn:hover{background:#e2e8f0}
+.seg-btn.active.present{background:#dcfce7;color:#15803d;border-color:#86efac}
+.seg-btn.active.absent{background:#fee2e2;color:#b91c1c;border-color:#fca5a5}
+.seg-btn.active.late{background:#fef3c7;color:#b45309;border-color:#fcd34d}
+.seg-btn.active.leave{background:#dbeafe;color:#1d4ed8;border-color:#93c5fd}
+
+/* -------- TEACHER CARDS -------- */
+.teacher-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+.teacher-card{
+  border:1.6px solid var(--line);border-radius:16px;padding:20px;background:#fff;
+  transition:all .25s ease;
+}
+.teacher-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+.tc-head{display:flex;align-items:center;gap:13px;margin-bottom:14px}
+.tc-avatar{
+  width:46px;height:46px;border-radius:14px;flex-shrink:0;
+  background:linear-gradient(135deg,#818cf8,#c084fc);
+  display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px;
+}
+.tc-head h4{font-size:16px;font-weight:800;letter-spacing:-.2px}
+.tc-head p{font-size:12.5px;color:var(--muted);font-weight:600}
+.tc-line{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;color:#475569}
+.tc-line strong{font-weight:800;color:#1e293b}
+.tc-actions{display:flex;gap:8px;margin-top:14px}
+
+/* -------- EMPTY STATE -------- */
+.empty-state{
+  text-align:center;padding:52px 20px;color:var(--muted);
+  font-size:14.5px;font-weight:600;
+}
+.empty-state .big{font-size:44px;display:block;margin-bottom:12px;opacity:.5}
+
+/* -------- TOAST -------- */
+.toast{
+  position:fixed;bottom:26px;right:26px;z-index:9999;
+  padding:15px 24px;border-radius:14px;
+  font-size:14.5px;font-weight:700;color:#fff;
+  box-shadow:0 18px 40px rgba(15,23,42,.28);
+  transform:translateY(24px) scale(.95);opacity:0;
+  transition:all .3s cubic-bezier(.2,.8,.3,1);
+  max-width:340px;
+}
+.toast.show{transform:none;opacity:1}
+.toast.ok{background:linear-gradient(135deg,#34d399,#059669)}
+.toast.err{background:linear-gradient(135deg,#f87171,#dc2626)}
+.toast.info{background:linear-gradient(135deg,#818cf8,#4f46e5)}
+
+/* -------- INFO BOX -------- */
+.info-box{
+  border-radius:14px;padding:16px 18px;font-size:13.5px;font-weight:600;
+  background:#eef2ff;color:#3730a3;border:1.5px solid #c7d2fe;
+  display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;
+}
+.info-box .ib-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;width:100%}
+.info-box .ib-grid div span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.6px;opacity:.75}
+.info-box .ib-grid div strong{font-size:14.5px;font-weight:800;color:#1e1b4b}
+
+/* -------- RESPONSIVE -------- */
+@media(max-width:980px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:none}
+  .main{margin-left:0}
+  .menu-btn{display:block}
+  .content{padding:18px 16px 60px}
+  .topbar{padding:14px 16px}
+  .topbar h2{font-size:20px}
+  .date-chip{display:none}
+  .stats{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+  .stat-card{padding:16px}
+  .stat-ico{width:46px;height:46px;font-size:21px}
+  .stat-card h3{font-size:19px}
+  .panel{padding:17px}
+  .chart{height:180px}
+}
+@media(max-width:560px){
+  .cc-grid{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:1fr}
+  .field.actions{flex-direction:column;align-items:stretch}
+  .filters{margin-left:0;width:100%}
+  .input.sm{width:100%}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="logo">A</div>
+      <div>
+        <h1>Academy Pro</h1>
+        <span>Management System</span>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item active" data-page="dashboard"><span class="ico">📊</span> Dashboard</button>
+      <button class="nav-item" data-page="students"><span class="ico">🎓</span> Students</button>
+      <button class="nav-item" data-page="classes"><span class="ico">🏫</span> Classes</button>
+      <button class="nav-item" data-page="fees"><span class="ico">💵</span> Fee Collection</button>
+      <button class="nav-item" data-page="attendance"><span class="ico">✅</span> Attendance</button>
+      <button class="nav-item" data-page="teachers"><span class="ico">👨‍🏫</span> Teachers &amp; Salary</button>
+      <button class="nav-item" data-page="reports"><span class="ico">📈</span> Reports</button>
+    </nav>
+
+    <div class="side-foot">
+      <p>All data is saved in this browser</p>
+      <button class="btn side small" onclick="exportData()">⬇ Export Backup</button>
+      <button class="btn side small" onclick="document.getElementById('importFile').click()">⬆ Import Backup</button>
+      <input type="file" id="importFile" accept="application/json" style="display:none" onchange="importData(event)" />
+      <button class="btn side small" onclick="resetAll()">🗑 Reset All Data</button>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <main class="main">
+    <header class="topbar">
+      <button class="menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+      <div>
+        <h2 id="pageTitle">Dashboard</h2>
+        <p id="pageSub">Overview of your academy</p>
+      </div>
+      <div class="date-chip" id="todayChip"></div>
+    </header>
+
+    <div class="content">
+
+      <!-- ============ DASHBOARD ============ -->
+      <section class="page active" id="page-dashboard">
+
+        <div class="stats">
+          <div class="stat-card blue">
+            <div class="stat-ico">🎓</div>
+            <div><p>Total Students</p><h3 id="statStudents">0</h3></div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-ico">💰</div>
+            <div><p>This Month</p><h3 id="statMonth">Rs 0</h3><span class="sub" id="statMonthLbl">—</span></div>
+          </div>
+          <div class="stat-card purple">
+            <div class="stat-ico">🏦</div>
+            <div><p>Total Collection</p><h3 id="statTotal">Rs 0</h3></div>
+          </div>
+          <div class="stat-card amber">
+            <div class="stat-ico">👨‍🏫</div>
+            <div><p>Teachers</p><h3 id="statTeachers">0</h3></div>
+          </div>
+          <div class="stat-card teal">
+            <div class="stat-ico">✅</div>
+            <div><p>Today Attendance</p><h3 id="statAtt">0 / 0</h3><span class="sub">Present / Total</span></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Monthly Fee Collection</h3>
+              <input type="month" id="dashMonth" class="input sm" onchange="renderDashMonth()" />
+            </div>
+            <div id="dashMonthBody"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><h3>Collection Trend — Last 6 Months</h3></div>
+            <div class="chart" id="trendChart"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Last 3 Months Record</h3>
+            <span class="hint">Automatic summary</span>
+          </div>
+          <div class="three-months" id="threeMonths"></div>
+        </div>
+
+      </section>
+
+      <!-- ============ STUDENTS ============ -->
+      <section class="page" id="page-students">
+
+        <div class="panel">
+          <div class="panel-head"><h3 id="studentFormTitle">Add New Student</h3></div>
+          <form id="studentForm" class="form-grid" autocomplete="off">
+            <input type="hidden" id="stuId" />
+            <div class="field">
+              <label>Student Name *</label>
+              <input id="stuName" class="input" required placeholder="e.g. Ali Ahmed" />
+            </div>
+            <div class="field">
+              <label>Father Name *</label>
+              <input id="stuFather" class="input" required placeholder="e.g. Ahmed Khan" />
+            </div>
+            <div class="field">
+              <label>Phone Number *</label>
+              <input id="stuPhone" class="input" required placeholder="03XX-XXXXXXX" />
+            </div>
+            <div class="field">
+              <label>Class * (type new to create)</label>
+              <input id="stuClass" class="input" list="classList" required placeholder="e.g. Class 5" />
+              <datalist id="classList"></datalist>
+            </div>
+            <div class="field">
+              <label>Monthly Fee (Rs) *</label>
+              <input id="stuFee" class="input" type="number" min="0" step="1" required placeholder="e.g. 2000" />
+            </div>
+            <div class="field">
+              <label>Admission Date</label>
+              <input id="stuDate" class="input" type="date" />
+            </div>
+            <div class="field actions" style="grid-column:1/-1">
+              <button type="submit" class="btn primary" id="stuSubmit">➕ Add Student</button>
+              <button type="button" class="btn ghost" onclick="resetStudentForm()">Reset Form</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>All Students</h3>
+            <div class="filters">
+              <input class="input sm" id="stuSearch" placeholder="🔍 Search name / phone…" oninput="renderStudents()" />
+              <select class="input sm" id="stuFilterClass" onchange="renderStudents()">
+                <option value="">All Classes</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th><th>Student Name</th><th>Father Name</th><th>Phone</th>
+                  <th>Class</th><th>Monthly Fee</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="studentsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ============ CLASSES ============ -->
+      <section class="page" id="page-classes">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Class Categories</h3>
+            <span class="hint">Records are kept separately for every class</span>
+          </div>
+          <div class="class-grid" id="classCards"></div>
+        </div>
+        <div class="panel" id="classDetailPanel" style="display:none">
+          <div class="panel-head">
+            <h3 id="classDetailTitle">Class Detail</h3>
+            <input type="month" id="classDetailMonth" class="input sm" onchange="renderClassDetail()" />
+          </div>
+          <div id="classDetail"></div>
+        </div>
+      </section>
+
+      <!-- ============ FEES ============ -->
+      <section class="page" id="page-fees">
+
+        <div class="panel">
+          <div class="panel-head"><h3>Collect Monthly Fee</h3></div>
+          <form id="feeForm" class="form-grid" autocomplete="off">
+            <div class="field" style="grid-column:1/-1">
+              <label>Select Student *</label>
+              <select id="feeStudent" class="input" required onchange="onFeeStudentChange()"></select>
+            </div>
+            <div class="field">
+              <label>Fee Month *</label>
+              <input id="feeMonth" class="input" type="month" required onchange="onFeeStudentChange()" />
+            </div>
+            <div class="field">
+              <label>Payment Date *</label>
+              <input id="feeDate" class="input" type="date" required />
+            </div>
+            <div class="field">
+              <label>Amount (Rs) *</label>
+              <input id="feeAmount" class="input" type="number" min="0" step="1" required placeholder="0" />
+            </div>
+            <div class="field">
+              <label>Payment Method</label>
+              <select id="feeMethod" class="input">
+                <option>Cash</option>
+                <option>Bank Transfer</option>
+                <option>JazzCash</option>
+                <option>Easypaisa</option>
+                <option>Cheque</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Note (optional)</label>
+              <input id="feeNote" class="input" placeholder="e.g. 1 month advance" />
+            </div>
+            <div class="field actions" style="grid-column:1/-1">
+              <button type="submit" class="btn success">✔ Submit Fee</button>
+              <button type="button" class="btn ghost" onclick="document.getElementById('feeForm').reset();initFeeDefaults();">Reset</button>
+            </div>
+          </form>
+          <div id="feeInfo" style="margin-top:16px"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Fee Records</h3>
+            <div class="filters">
+              <input type="month" id="feeFilterMonth" class="input sm" onchange="renderFeeTable()" />
+              <select class="input sm" id="feeFilterClass" onchange="renderFeeTable()">
+                <option value="">All Classes</option>
+              </select>
+              <input class="input sm" id="feeFilterSearch" placeholder="🔍 Search student…" oninput="renderFeeTable()" />
+              <button class="btn ghost xs" onclick="clearFeeFilters()">Clear</button>
+            </div>
+          </div>
+          <div id="feeSummary" style="margin-bottom:14px"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Student</th><th>Class</th><th>Fee Month</th><th>Amount</th>
+                  <th>Paid Date</th><th>Time</th><th>Method</th><th>Note</th><th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="feesBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ============ ATTENDANCE ============ -->
+      <section class="page" id="page-attendance">
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Mark Attendance</h3>
+            <div class="filters">
+              <input type="date" id="attDate" class="input sm" onchange="loadAttDraft();renderAttList()" />
+              <select id="attClass" class="input sm" onchange="loadAttDraft();renderAttList()">
+                <option value="">All Classes</option>
+              </select>
+              <button class="btn ghost xs" onclick="markAll('present')">All Present</button>
+              <button class="btn ghost xs" onclick="markAll('absent')">All Absent</button>
+            </div>
+          </div>
+
+          <div id="attSummary" style="margin-bottom:14px"></div>
+
+          <div style="border:1px solid var(--line);border-radius:14px;overflow:hidden">
+            <div id="attList"></div>
+          </div>
+
+          <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn success" onclick="saveAttendance()">💾 Save Attendance</button>
+            <button class="btn ghost" onclick="loadAttDraft();renderAttList()">↻ Reload</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h3>Attendance History</h3></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th><th>Class</th><th>Total</th><th>Present</th>
+                  <th>Absent</th><th>Late</th><th>Leave</th><th>Saved At</th><th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="attHistoryBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ============ TEACHERS ============ -->
+      <section class="page" id="page-teachers">
+
+        <div class="panel">
+          <div class="panel-head"><h3 id="teacherFormTitle">Add Teacher</h3></div>
+          <form id="teacherForm" class="form-grid" autocomplete="off">
+            <input type="hidden" id="tId" />
+            <div class="field">
+              <label>Teacher Name *</label>
+              <input id="tName" class="input" required placeholder="e.g. Sir Bilal" />
+            </div>
+            <div class="field">
+              <label>Subject *</label>
+              <input id="tSubject" class="input" required placeholder="e.g. Mathematics" />
+            </div>
+            <div class="field">
+              <label>Phone Number</label>
+              <input id="tPhone" class="input" placeholder="03XX-XXXXXXX" />
+            </div>
+            <div class="field">
+              <label>Monthly Salary (Rs)</label>
+              <input id="tSalary" class="input" type="number" min="0" step="1" placeholder="e.g. 25000" />
+            </div>
+            <div class="field actions" style="grid-column:1/-1">
+              <button type="submit" class="btn primary" id="tSubmit">➕ Add Teacher</button>
+              <button type="button" class="btn ghost" onclick="resetTeacherForm()">Reset</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h3>All Teachers</h3></div>
+          <div class="teacher-grid" id="teacherCards"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h3>Pay Salary</h3></div>
+          <form id="salaryForm" class="form-grid" autocomplete="off">
+            <div class="field">
+              <label>Select Teacher *</label>
+              <select id="salTeacher" class="input" required onchange="onSalaryTeacherChange()"></select>
+            </div>
+            <div class="field">
+              <label>Salary Month *</label>
+              <input id="salMonth" class="input" type="month" required />
+            </div>
+            <div class="field">
+              <label>Payment Date *</label>
+              <input id="salDate" class="input" type="date" required />
+            </div>
+            <div class="field">
+              <label>Amount (Rs) *</label>
+              <input id="salAmount" class="input" type="number" min="0" step="1" required placeholder="0" />
+            </div>
+            <div class="field">
+              <label>Note</label>
+              <input id="salNote" class="input" placeholder="e.g. advance / bonus" />
+            </div>
+            <div class="field actions" style="grid-column:1/-1">
+              <button type="submit" class="btn success">✔ Pay Salary</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Salary Payment History</h3>
+            <div class="filters">
+              <input type="month" id="salFilterMonth" class="input sm" onchange="renderSalaryTable()" />
+            </div>
+          </div>
+          <div id="salSummary" style="margin-bottom:14px"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Teacher</th><th>Subject</th><th>Month</th><th>Amount</th>
+                  <th>Paid Date</th><th>Time</th><th>Note</th><th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="salaryBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ============ REPORTS ============ -->
+      <section class="page" id="page-reports">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Monthly Report</h3>
+            <input type="month" id="repMonth" class="input sm" onchange="renderReports()" />
+          </div>
+          <div id="repSummary"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h3>Class-wise Breakdown</h3></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Class</th><th>Students</th><th>Paid Students</th>
+                  <th>Expected</th><th>Collected</th><th>Pending</th>
+                </tr>
+              </thead>
+              <tbody id="repClassBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h3>Pending Fee Students</h3></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>#</th><th>Student</th><th>Father</th><th>Class</th><th>Phone</th><th>Monthly Fee</th></tr>
+              </thead>
+              <tbody id="repPending"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<script>
+/* =========================================================
+   ACADEMY PRO — CORE JAVASCRIPT
+   ========================================================= */
+
+/* ---------------- STORAGE ---------------- */
+const STORE_KEY = 'academyPro_v1';
+let DB = { students: [], fees: [], attendance: [], teachers: [], salaries: [] };
+
+function loadDB(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw){
+      const parsed = JSON.parse(raw);
+      DB = Object.assign({students:[],fees:[],attendance:[],teachers:[],salaries:[]}, parsed);
+    }
+  }catch(e){ console.warn('Load failed', e); }
+}
+function saveDB(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }
+  catch(e){ toast('Storage error: '+e.message,'err'); }
+}
+
+/* ---------------- HELPERS ---------------- */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const pad = n => String(n).padStart(2, '0');
+
+function today(){
+  const d = new Date();
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+}
+function thisMonth(){ return today().slice(0,7); }
+function addMonths(ym, delta){
+  const [y, m] = ym.split('-').map(Number);
+  const d = new Date(y, m - 1 + delta, 1);
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}`;
+}
+const MONTHS = ['January','February','March','April','May','June','July',
+                'August','September','October','November','December'];
+function monthLabel(ym){
+  if(!ym) return '—';
+  const [y, m] = ym.split('-');
+  return `${MONTHS[+m - 1]} ${y}`;
+}
+function shortMonth(ym){
+  const [y, m] = ym.split('-');
+  return `${MONTHS[+m - 1].slice(0,3)} ${y.slice(2)}`;
+}
+function money(n){ return 'Rs ' + Number(n || 0).toLocaleString('en-US'); }
+function timeOf(iso){
+  if(!iso) return '—';
+  return new Date(iso).toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit' });
+}
+function datePretty(d){
+  if(!d) return '—';
+  const dt = new Date(d + 'T00:00:00');
+  return dt.toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' });
+}
+function esc(s){
+  return String(s ?? '').replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+const sumFees = fn => DB.fees.filter(fn).reduce((a, f) => a + (Number(f.amount) || 0), 0);
+const sumSalaries = fn => DB.salaries.filter(fn).reduce((a, s) => a + (Number(s.amount) || 0), 0);
+function allClasses(){
+  return [...new Set(DB.students.map(s => s.className).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+}
+const emptyRow = (cols, msg) => `<tr><td colspan="${cols}" class="empty">${msg}</td></tr>`;
+
+/* ---------------- TOAST ---------------- */
+function toast(msg, type = 'ok'){
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  requestAnimationFrame(() => t.classList.add('show'));
+  setTimeout(() => {
+    t.classList.remove('show');
+    setTimeout(() => t.remove(), 320);
+  }, 2700);
+}
+
+/* ---------------- NAVIGATION ---------------- */
+const PAGE_META = {
+  dashboard : ['Dashboard', 'Overview of your academy'],
+  students  : ['Students', 'Add, edit and manage student records'],
+  classes   : ['Classes', 'Class-wise records and statistics'],
+  fees      : ['Fee Collection', 'Collect monthly fees and view history'],
+  attendance: ['Attendance', 'Mark daily attendance for students'],
+  teachers  : ['Teachers & Salary', 'Manage teachers and salary payments'],
+  reports   : ['Reports', 'Monthly and class-wise reports']
+};
+
+let currentPage = 'dashboard';
+
+function go(page){
+  currentPage = page;
+  $$('.page').forEach(p => p.classList.remove('active'));
+  const target = $('#page-' + page);
+  if(target) target.classList.add('active');
+
+  $$('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.page === page));
+
+  const meta = PAGE_META[page] || ['Academy Pro',''];
+  $('#pageTitle').textContent = meta[0];
+  $('#pageSub').textContent = meta[1];
+
+  $('#sidebar').classList.remove('open');
+
+  /* Render the page */
+  if(page === 'dashboard')  renderDashboard();
+  if(page === 'students'){  refreshSelects(); renderStudents(); }
+  if(page === 'classes'){   refreshSelects(); renderClasses(); }
+  if(page === 'fees'){      refreshSelects(); renderFeeTable(); onFeeStudentChange(); }
+  if(page === 'attendance'){refreshSelects(); loadAttDraft(); renderAttList(); renderAttHistory(); }
+  if(page === 'teachers'){  refreshSelects(); renderTeachers(); renderSalaryTable(); }
+  if(page === 'reports'){   renderReports(); }
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ---------------- SELECT REFRESH ---------------- */
+function refreshSelects(){
+  const classes = allClasses();
+
+  const dl = $('#classList');
+  if(dl) dl.innerHTML = classes.map(c => `<option value="${esc(c)}"></option>`).join('');
+
+  ['#stuFilterClass', '#feeFilterClass', '#attClass'].forEach(sel => {
+    const el = $(sel);
+    if(!el) return;
+    const cur = el.value;
+    el.innerHTML = '<option value="">All Classes</option>' +
+      classes.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+    if(classes.includes(cur)) el.value = cur;
+  });
+
+  fillStudentSelect();
+  fillTeacherSelect();
+}
+
+/* =========================================================
+   DASHBOARD
+   ========================================================= */
+function renderDashboard(){
+  const m = thisMonth();
+
+  $('#statStudents').textContent = DB.students.length;
+  $('#statMonth').textContent = money(sumFees(f => f.month === m));
+  $('#statMonthLbl').textContent = monthLabel(m);
+  $('#statTotal').textContent = money(sumFees(() => true));
+  $('#statTeachers').textContent = DB.teachers.length;
+
+  /* Today's attendance */
+  const todayRecs = DB.attendance.filter(a => a.date === today());
+  let present = 0, total = 0;
+  todayRecs.forEach(a => a.records.forEach(r => {
+    total++;
+    if(r.status === 'present' || r.status === 'late') present++;
+  }));
+  $('#statAtt').textContent = total ? `${present} / ${total}` : '0 / 0';
+
+  if(!$('#dashMonth').value) $('#dashMonth').value = m;
+  renderDashMonth();
+  renderTrend();
+  renderThreeMonths();
+}
+
+function renderDashMonth(){
+  const m = $('#dashMonth').value || thisMonth();
+  const recs = DB.fees.filter(f => f.month === m)
+                      .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+  const total = recs.reduce((s, f) => s + (Number(f.amount) || 0), 0);
+  const box = $('#dashMonthBody');
+
+  if(!recs.length){
+    box.innerHTML = `<div class="empty-state"><span class="big">🗓️</span>
+      No fee collected in <strong>${monthLabel(m)}</strong> yet.</div>`;
+    return;
+  }
+
+  box.innerHTML = `
+    <div class="info-box" style="margin-bottom:14px">
+      <div class="ib-grid">
+        <div><span>Month</span><strong>${monthLabel(m)}</strong></div>
+        <div><span>Total Collected</span><strong style="color:#15803d">${money(total)}</strong></div>
+        <div><span>Payments</span><strong>${recs.length}</strong></div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Student</th><th>Class</th><th>Amount</th><th>Date</th><th>Time</th></tr>
+        </thead>
+        <tbody>
+          ${recs.map(f => `
+            <tr>
+              <td><strong>${esc(f.name)}</strong></td>
+              <td><span class="pill">${esc(f.className)}</span></td>
+              <td><strong style="color:#15803d">${money(f.amount)}</strong></td>
+              <td>${datePretty(f.date)}</td>
+              <td>${timeOf(f.createdAt)}</td>
+            </tr>`).join('')}
+        </tbody>
+        <tfoot>
+          <tr><td colspan="2">Total</td><td colspan="3">${money(total)}</td></tr>
+        </tfoot>
+      </table>
+    </div>`;
+}
+
+function renderTrend(){
+  const months = [];
+  for(let i = 5; i >= 0; i--) months.push(addMonths(thisMonth(), -i));
+  const totals = months.map(m => sumFees(f => f.month === m));
+  const max = Math.max(...totals, 1);
+
+  $('#trendChart').innerHTML = months.map((m, i) => {
+    const h = Math.max(6, Math.round((totals[i] / max) * 100));
+    return `<div class="bar-col">
+      <div class="bar-val">${totals[i] ? Number(totals[i]).toLocaleString('en-US') : '0'}</div>
+      <div class="bar" style="height:${h}%"></div>
+      <div class="bar-lbl">${MONTHS[+m.split('-')[1] - 1].slice(0,3)}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderThreeMonths(){
+  const months = [0, 1, 2].map(i => addMonths(thisMonth(), -i));
+  $('#threeMonths').innerHTML = months.map(m => {
+    const recs = DB.fees.filter(f => f.month === m);
+    const total = recs.reduce((s, f) => s + (Number(f.amount) || 0), 0);
+    const students = new Set(recs.map(r => r.studentId)).size;
+    return `<div class="mini-month">
+      <div class="mm-title">${monthLabel(m)}</div>
+      <div class="mm-amt">${money(total)}</div>
+      <div class="mm-sub">${students} student${students === 1 ? '' : 's'} paid • ${recs.length} payment${recs.length === 1 ? '' : 's'}</div>
+    </div>`;
+  }).join('');
+}
+
+/* =========================================================
+   STUDENTS
+   ========================================================= */
+function renderStudents(){
+  const q  = ($('#stuSearch').value || '').toLowerCase().trim();
+  const cf = $('#stuFilterClass').value;
+
+  let list = DB.students.slice().sort((a, b) =>
+    (a.className || '').localeCompare(b.className || '') || a.name.localeCompare(b.name));
+
+  if(cf) list = list.filter(s => s.className === cf);
+  if(q) list = list.filter(s =>
+    s.name.toLowerCase().includes(q) ||
+    (s.father || '').toLowerCase().includes(q) ||
+    (s.phone || '').includes(q));
+
+  const body = $('#studentsBody');
+  if(!list.length){
+    body.innerHTML = emptyRow(7, 'No students found. Add your first student above.');
+    return;
+  }
+
+  body.innerHTML = list.map((s, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td><strong>${esc(s.name)}</strong></td>
+      <td>${esc(s.father)}</td>
+      <td>${esc(s.phone)}</td>
+      <td><span class="pill">${esc(s.className)}</span></td>
+      <td><strong>${money(s.monthlyFee)}</strong></td>
+      <td>
+        <div class="row-actions">
+          <button class="btn xs ghost" data-id="${s.id}" onclick="editStudent(this.dataset.id)">✏ Edit</button>
+          <button class="btn xs danger" data-id="${s.id}" onclick="deleteStudent(this.dataset.id)">🗑 Delete</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function editStudent(id){
+  const s = DB.students.find(x => x.id === id);
+  if(!s) return;
+  $('#stuId').value = s.id;
+  $('#stuName').value = s.name;
+  $('#stuFather').value = s.father;
+  $('#stuPhone').value = s.phone;
+  $('#stuClass').value = s.className;
+  $('#stuFee').value = s.monthlyFee;
+  $('#stuDate').value = s.admissionDate || '';
+  $('#studentFormTitle').textContent = 'Edit Student — ' + s.name;
+  $('#stuSubmit').textContent = '💾 Update Student';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function resetStudentForm(){
+  $('#stuId').value = '';
+  $('#studentForm').reset();
+  $('#stuDate').value = today();
+  $('#studentFormTitle').textContent = 'Add New Student';
+  $('#stuSubmit').textContent = '➕ Add Student';
+}
+
+function deleteStudent(id){
+  const s = DB.students.find(x => x.id === id);
+  if(!s) return;
+  if(!confirm(`Delete student "${s.name}"?\n\nHis fee history will remain in records.`)) return;
+  DB.students = DB.students.filter(x => x.id !== id);
+  saveDB(); refreshSelects(); renderStudents(); toast('Student deleted', 'info');
+}
+
+/* =========================================================
+   CLASSES
+   ========================================================= */
+let selectedClass = null;
+
+function renderClasses(){
+  const classes = allClasses();
+  const m = thisMonth();
+  const wrap = $('#classCards');
+
+  if(!classes.length){
+    wrap.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+      <span class="big">🏫</span>No classes yet. Add students to create class categories automatically.</div>`;
+    $('#classDetailPanel').style.display = 'none';
+    return;
+  }
+
+  wrap.innerHTML = classes.map(c => {
+    const st = DB.students.filter(s => s.className === c);
+    const expected = st.reduce((a, s) => a + (Number(s.monthlyFee) || 0), 0);
+    const monthTotal = sumFees(f => f.month === m && f.className === c);
+    const allTotal = sumFees(f => f.className === c);
+    return `<div class="class-card ${selectedClass === c ? 'active' : ''}"
+                 data-c="${esc(c)}" onclick="selectClass(this.dataset.c)">
+      <div class="cc-top">
+        <h4>${esc(c)}</h4>
+        <span class="pill">${st.length} student${st.length === 1 ? '' : 's'}</span>
+      </div>
+      <div class="cc-grid">
+        <div><span>Expected</span><strong>${money(expected)}</strong></div>
+        <div><span>This Month</span><strong class="green">${money(monthTotal)}</strong></div>
+        <div><span>All Time</span><strong>${money(allTotal)}</strong></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  if(selectedClass && !classes.includes(selectedClass)) selectedClass = null;
+  if(!selectedClass) selectedClass = classes[0];
+  $('#classDetailPanel').style.display = 'block';
+  if(!$('#classDetailMonth').value) $('#classDetailMonth').value = m;
+  renderClassDetail();
+}
+
+function selectClass(c){
+  selectedClass = c;
+  renderClasses();
+}
+
+function renderClassDetail(){
+  if(!selectedClass){ $('#classDetail').innerHTML = ''; return; }
+  const m = $('#classDetailMonth').value || thisMonth();
+  const students = DB.students.filter(s => s.className === selectedClass)
+                              .sort((a, b) => a.name.localeCompare(b.name));
+  const feesThisMonth = DB.fees.filter(f => f.month === m && f.className === selectedClass);
+  const paidMap = {};
+  feesThisMonth.forEach(f => { paidMap[f.studentId] = (paidMap[f.studentId] || 0) + Number(f.amount); });
+
+  const total = feesThisMonth.reduce((a, f) => a + Number(f.amount), 0);
+  $('#classDetailTitle').textContent = `Class Detail — ${selectedClass}`;
+
+  if(!students.length){
+    $('#classDetail').innerHTML = `<div class="empty-state">No students in this class.</div>`;
+    return;
+  }
+
+  $('#classDetail').innerHTML = `
+    <div class="info-box" style="margin-bottom:14px">
+      <div class="ib-grid">
+        <div><span>Class</span><strong>${esc(selectedClass)}</strong></div>
+        <div><span>Month</span><strong>${monthLabel(m)}</strong></div>
+        <div><span>Collected</span><strong style="color:#15803d">${money(total)}</strong></div>
+        <div><span>Students Paid</span><strong>${Object.keys(paidMap).length} / ${students.length}</strong></div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Student</th><th>Father</th><th>Phone</th><th>Monthly Fee</th>
+              <th>Status (${monthLabel(m)})</th></tr>
+        </thead>
+        <tbody>
+          ${students.map((s, i) => {
+            const paid = paidMap[s.id];
+            return `<tr>
+              <td>${i + 1}</td>
+              <td><strong>${esc(s.name)}</strong></td>
+              <td>${esc(s.father)}</td>
+              <td>${esc(s.phone)}</td>
+              <td>${money(s.monthlyFee)}</td>
+              <td>${paid
+                ? `<span class="pill green">Paid ${money(paid)}</span>`
+                : `<span class="pill red">Unpaid</span>`}</td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+/* =========================================================
+   FEES
+   ========================================================= */
+function fillStudentSelect(){
+  const sel = $('#feeStudent');
+  if(!sel) return;
+  const cur = sel.value;
+
+  if(!DB.students.length){
+    sel.innerHTML = '<option value="">No students — add students first</option>';
+    return;
+  }
+
+  const groups = {};
+  DB.students.forEach(s => { (groups[s.className] = groups[s.className] || []).push(s); });
+
+  let html = '<option value="">— Select Student —</option>';
+  Object.keys(groups).sort((a,b)=>a.localeCompare(b)).forEach(c => {
+    html += `<optgroup label="${esc(c)}">`;
+    groups[c].sort((a, b) => a.name.localeCompare(b.name)).forEach(s => {
+      html += `<option value="${s.id}">${esc(s.name)} — ${esc(s.father)} (${money(s.monthlyFee)})</option>`;
+    });
+    html += '</optgroup>';
+  });
+  sel.innerHTML = html;
+  if(DB.students.some(s => s.id === cur)) sel.value = cur;
+}
+
+function initFeeDefaults(){
+  $('#feeDate').value = today();
+  $('#feeMonth').value = thisMonth();
+  $('#feeInfo').innerHTML = '';
+}
+
+function onFeeStudentChange(){
+  const sid = $('#feeStudent').value;
+  const month = $('#feeMonth').value || thisMonth();
+  const box = $('#feeInfo');
+
+  if(!sid){ box.innerHTML = ''; return; }
+  const s = DB.students.find(x => x.id === sid);
+  if(!s){ box.innerHTML = ''; return; }
+
+  if(!$('#feeAmount').value) $('#feeAmount').value = s.monthlyFee || '';
+
+  const already = DB.fees.filter(f => f.studentId === sid && f.month === month);
+  const paidAmt = already.reduce((a, f) => a + Number(f.amount), 0);
+
+  box.innerHTML = `
+    <div class="info-box">
+      <div class="ib-grid">
+        <div><span>Student</span><strong>${esc(s.name)}</strong></div>
+        <div><span>Father</span><strong>${esc(s.father)}</strong></div>
+        <div><span>Class</span><strong>${esc(s.className)}</strong></div>
+        <div><span>Phone</span><strong>${esc(s.phone)}</strong></div>
+        <div><span>Monthly Fee</span><strong>${money(s.monthlyFee)}</strong></div>
+        <div><span>${monthLabel(month)}</span>
+          <strong style="color:${paidAmt ? '#15803d' : '#b91c1c'}">
+            ${paidAmt ? 'Paid ' + money(paidAmt) : 'Not Paid'}
+          </strong>
+        </div>
+      </div>
+    </div>`;
+}
+
+function clearFeeFilters(){
+  $('#feeFilterMonth').value = '';
+  $('#feeFilterClass').value = '';
+  $('#feeFilterSearch').value = '';
+  renderFeeTable();
+}
+
+function renderFeeTable(){
+  const fm = $('#feeFilterMonth').value;
+  const fc = $('#feeFilterClass').value;
+  const fq = ($('#feeFilterSearch').value || '').toLowerCase().trim();
+
+  let list = DB.fees.slice().sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+  if(fm) list = list.filter(f => f.month === fm);
+  if(fc) list = list.filter(f => f.className === fc);
+  if(fq) list = list.filter(f =>
+    (f.name || '').toLowerCase().includes(fq) || (f.father || '').toLowerCase().includes(fq));
+
+  const total = list.reduce((a, f) => a + Number(f.amount), 0);
+
+  $('#feeSummary').innerHTML = `
+    <div class="info-box">
+      <div class="ib-grid">
+        <div><span>Records</span><strong>${list.length}</strong></div>
+        <div><span>Total Amount</span><strong style="color:#15803d">${money(total)}</strong></div>
+        <div><span>Filter</span><strong>${fm ? monthLabel(fm) : 'All Months'}${fc ? ' • ' + esc(fc) : ''}</strong></div>
+      </div>
+    </div>`;
+
+  const body = $('#feesBody');
+  if(!list.length){
+    body.innerHTML = emptyRow(9, 'No fee records found for this filter.');
+    return;
+  }
+
+  body.innerHTML = list.map(f => `
+    <tr>
+      <td><strong>${esc(f.name)}</strong><br><span style="font-size:12px;color:#94a3b8">${esc(f.father)}</span></td>
+      <td><span class="pill">${esc(f.className)}</span></td>
+      <td>${monthLabel(f.month)}</td>
+      <td><strong style="color:#15803d">${money(f.amount)}</strong></td>
+      <td>${datePretty(f.date)}</td>
+      <td>${timeOf(f.createdAt)}</td>
+      <td><span class="pill gray">${esc(f.method || 'Cash')}</span></td>
+      <td style="font-size:12.5px;color:#64748b">${esc(f.note || '—')}</td>
+      <td><button class="btn xs danger" data-id="${f.id}" onclick="deleteFee(this.dataset.id)">🗑</button></td>
+    </tr>`).join('');
+}
+
+function deleteFee(id){
+  if(!confirm('Delete this fee record? This will reduce the total collection.')) return;
+  DB.fees = DB.fees.filter(f => f.id !== id);
+  saveDB(); renderFeeTable(); renderDashboard(); toast('Fee record deleted', 'info');
+}
+
+/* =========================================================
+   ATTENDANCE
+   ========================================================= */
+let attDraft = {};
+
+function loadAttDraft(){
+  const date = $('#attDate').value || today();
+  const cls = $('#attClass').value;
+  const existing = DB.attendance.find(a => a.date === date && a.className === cls);
+
+  attDraft = {};
+  if(existing){
+    existing.records.forEach(r => { attDraft[r.studentId] = r.status; });
+  }else{
+    DB.students
+      .filter(s => !cls || s.className === cls)
+      .forEach(s => { attDraft[s.id] = 'present'; });
+  }
+}
+
+function currentAttStudents(){
+  const cls = $('#attClass').value;
+  return DB.students
+    .filter(s => !cls || s.className === cls)
+    .sort((a, b) => (a.className || '').localeCompare(b.className || '') || a.name.localeCompare(b.name));
+}
+
+function renderAttList(){
+  const date = $('#attDate').value || today();
+  const cls = $('#attClass').value;
+  const students = currentAttStudents();
+  const box = $('#attList');
+
+  if(!students.length){
+    box.innerHTML = `<div class="empty-state"><span class="big">🎓</span>
+      No students found${cls ? ' in ' + esc(cls) : ''}. Add students first.</div>`;
+    $('#attSummary').innerHTML = '';
+    return;
+  }
+
+  box.innerHTML = students.map(s => {
+    const st = attDraft[s.id] || 'present';
+    return `<div class="att-row">
+      <div class="att-info">
+        <strong>${esc(s.name)}</strong>
+        <span>${esc(s.father)} • ${esc(s.className)}</span>
+      </div>
+      <div class="seg">
+        <button class="seg-btn present ${st === 'present' ? 'active' : ''}" data-id="${s.id}" data-st="present" onclick="setAtt(this.dataset.id,this.dataset.st)">Present</button>
+        <button class="seg-btn absent ${st === 'absent' ? 'active' : ''}" data-id="${s.id}" data-st="absent" onclick="setAtt(this.dataset.id,this.dataset.st)">Absent</button>
+        <button class="seg-btn late ${st === 'late' ? 'active' : ''}" data-id="${s.id}" data-st="late" onclick="setAtt(this.dataset.id,this.dataset.st)">Late</button>
+        <button class="seg-btn leave ${st === 'leave' ? 'active' : ''}" data-id="${s.id}" data-st="leave" onclick="setAtt(this.dataset.id,this.dataset.st)">Leave</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  const counts = { present:0, absent:0, late:0, leave:0 };
+  students.forEach(s => { counts[attDraft[s.id] || 'present']++; });
+
+  $('#attSummary').innerHTML = `
+    <div class="info-box">
+      <div class="ib-grid">
+        <div><span>Date</span><strong>${datePretty(date)}</strong></div>
+        <div><span>Class</span><strong>${cls ? esc(cls) : 'All Classes'}</strong></div>
+        <div><span>Present</span><strong style="color:#15803d">${counts.present}</strong></div>
+        <div><span>Absent</span><strong style="color:#b91c1c">${counts.absent}</strong></div>
+        <div><span>Late</span><strong style="color:#b45309">${counts.late}</strong></div>
+        <div><span>Leave</span><strong style="color:#1d4ed8">${counts.leave}</strong></div>
+      </div>
+    </div>`;
+}
+
+function setAtt(id, status){
+  attDraft[id] = status;
+  renderAttList();
+}
+
+function markAll(status){
+  currentAttStudents().forEach(s => { attDraft[s.id] = status; });
+  renderAttList();
+  toast(`All marked as ${status}`, 'info');
+}
+
+function saveAttendance(){
+  const date = $('#attDate').value || today();
+  const cls = $('#attClass').value;
+  const students = currentAttStudents();
+
+  if(!students.length) return toast('No students to mark', 'err');
+
+  const records = students.map(s => ({
+    studentId: s.id,
+    name: s.name,
+    status: attDraft[s.id] || 'present'
+  }));
+
+  const existing = DB.attendance.find(a => a.date === date && a.className === cls);
+  if(existing){
+    existing.records = records;
+    existing.savedAt = new Date().toISOString();
+  }else{
+    DB.attendance.push({
+      id: uid(),
+      date,
+      className: cls,
+      records,
+      savedAt: new Date().toISOString()
+    });
+  }
+
+  saveDB();
+  renderAttHistory();
+  renderDashboard();
+  toast('Attendance saved for ' + datePretty(date));
+}
+
+function renderAttHistory(){
+  const list = DB.attendance.slice().sort((a, b) =>
+    b.date.localeCompare(a.date) || (b.savedAt || '').localeCompare(a.savedAt || ''));
+
+  const body = $('#attHistoryBody');
+  if(!list.length){
+    body.innerHTML = emptyRow(9, 'No attendance saved yet.');
+    return;
+  }
+
+  body.innerHTML = list.map(a => {
+    const c = { present:0, absent:0, late:0, leave:0 };
+    a.records.forEach(r => { c[r.status] = (c[r.status] || 0) + 1; });
+    return `<tr>
+      <td><strong>${datePretty(a.date)}</strong></td>
+      <td><span class="pill">${esc(a.className || 'All Classes')}</span></td>
+      <td>${a.records.length}</td>
+      <td><span class="pill green">${c.present}</span></td>
+      <td><span class="pill red">${c.absent}</span></td>
+      <td><span class="pill amber">${c.late}</span></td>
+      <td><span class="pill gray">${c.leave}</span></td>
+      <td style="font-size:12.5px;color:#64748b">${timeOf(a.savedAt)}</td>
+      <td>
+        <div class="row-actions">
+          <button class="btn xs ghost" data-id="${a.id}" onclick="viewAtt(this.dataset.id)">👁 View</button>
+          <button class="btn xs danger" data-id="${a.id}" onclick="deleteAtt(this.dataset.id)">🗑</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function viewAtt(id){
+  const a = DB.attendance.find(x => x.id === id);
+  if(!a) return;
+  const text = a.records.map(r =>
+    `${r.status.toUpperCase().padEnd(8)} — ${r.name}`).join('\n');
+  alert(`Attendance — ${datePretty(a.date)}\nClass: ${a.className || 'All Classes'}\n\n${text}`);
+}
+
+function deleteAtt(id){
+  if(!confirm('Delete this attendance record?')) return;
+  DB.attendance = DB.attendance.filter(a => a.id !== id);
+  saveDB(); renderAttHistory(); renderDashboard(); toast('Attendance deleted', 'info');
+}
+
+/* =========================================================
+   TEACHERS & SALARY
+   ========================================================= */
+function fillTeacherSelect(){
+  const sel = $('#salTeacher');
+  if(!sel) return;
+  const cur = sel.value;
+  if(!DB.teachers.length){
+    sel.innerHTML = '<option value="">No teachers — add a teacher first</option>';
+    return;
+  }
+  sel.innerHTML = '<option value="">— Select Teacher —</option>' +
+    DB.teachers.slice().sort((a,b)=>a.name.localeCompare(b.name))
+      .map(t => `<option value="${t.id}">${esc(t.name)} — ${esc(t.subject)}</option>`).join('');
+  if(DB.teachers.some(t => t.id === cur)) sel.value = cur;
+}
+
+function renderTeachers(){
+  const wrap = $('#teacherCards');
+  if(!DB.teachers.length){
+    wrap.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+      <span class="big">👨‍🏫</span>No teachers added yet.</div>`;
+    return;
+  }
+
+  wrap.innerHTML = DB.teachers.map(t => {
+    const paid = DB.salaries.filter(s => s.teacherId === t.id)
+                             .reduce((a, s) => a + Number(s.amount), 0);
+    const initials = t.name.trim().split(/\s+/).map(w => w[0]).slice(0,2).join('').toUpperCase();
+    return `<div class="teacher-card">
+      <div class="tc-head">
+        <div class="tc-avatar">${esc(initials)}</div>
+        <div>
+          <h4>${esc(t.name)}</h4>
+          <p>${esc(t.subject)}</p>
+        </div>
+      </div>
+      <div class="tc-line"><span>Phone</span><strong>${esc(t.phone || '—')}</strong></div>
+      <div class="tc-line"><span>Monthly Salary</span><strong>${money(t.salary)}</strong></div>
+      <div class="tc-line"><span>Total Paid</span><strong style="color:#15803d">${money(paid)}</strong></div>
+      <div class="tc-actions">
+        <button class="btn xs ghost" data-id="${t.id}" onclick="editTeacher(this.dataset.id)">✏ Edit</button>
+        <button class="btn xs danger" data-id="${t.id}" onclick="deleteTeacher(this.dataset.id)">🗑 Delete</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function editTeacher(id){
+  const t = DB.teachers.find(x => x.id === id);
+  if(!t) return;
+  $('#tId').value = t.id;
+  $('#tName').value = t.name;
+  $('#tSubject').value = t.subject;
+  $('#tPhone').value = t.phone || '';
+  $('#tSalary').value = t.salary || '';
+  $('#teacherFormTitle').textContent = 'Edit Teacher — ' + t.name;
+  $('#tSubmit').textContent = '💾 Update Teacher';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function resetTeacherForm(){
+  $('#tId').value = '';
+  $('#teacherForm').reset();
+  $('#teacherFormTitle').textContent = 'Add Teacher';
+  $('#tSubmit').textContent = '➕ Add Teacher';
+}
+
+function deleteTeacher(id){
+  const t = DB.teachers.find(x => x.id === id);
+  if(!t) return;
+  if(!confirm(`Delete teacher "${t.name}"?\n\nSalary history will remain in records.`)) return;
+  DB.teachers = DB.teachers.filter(x => x.id !== id);
+  saveDB(); fillTeacherSelect(); renderTeachers(); toast('Teacher deleted', 'info');
+}
+
+function onSalaryTeacherChange(){
+  const id = $('#salTeacher').value;
+  const t = DB.teachers.find(x => x.id === id);
+  if(t && !$('#salAmount').value) $('#salAmount').value = t.salary || '';
+}
+
+function renderSalaryTable(){
+  const fm = $('#salFilterMonth').value;
+  let list = DB.salaries.slice().sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+  if(fm) list = list.filter(s => s.month === fm);
+
+  const total = list.reduce((a, s) => a + Number(s.amount), 0);
+
+  $('#salSummary').innerHTML = `
+    <div class="info-box">
+      <div class="ib-grid">
+        <div><span>Payments</span><strong>${list.length}</strong></div>
+        <div><span>Total Paid</span><strong style="color:#b91c1c">${money(total)}</strong></div>
+        <div><span>Filter</span><strong>${fm ? monthLabel(fm) : 'All Months'}</strong></div>
+      </div>
+    </div>`;
+
+  const body = $('#salaryBody');
+  if(!list.length){
+    body.innerHTML = emptyRow(8, 'No salary payments recorded.');
+    return;
+  }
+
+  body.innerHTML = list.map(s => `
+    <tr>
+      <td><strong>${esc(s.name)}</strong></td>
+      <td><span class="pill">${esc(s.subject || '—')}</span></td>
+      <td>${monthLabel(s.month)}</td>
+      <td><strong style="color:#b91c1c">${money(s.amount)}</strong></td>
+      <td>${datePretty(s.date)}</td>
+      <td>${timeOf(s.createdAt)}</td>
+      <td style="font-size:12.5px;color:#64748b">${esc(s.note || '—')}</td>
+      <td><button class="btn xs danger" data-id="${s.id}" onclick="deleteSalary(this.dataset.id)">🗑</button></td>
+    </tr>`).join('');
+}
+
+function deleteSalary(id){
+  if(!confirm('Delete this salary payment record?')) return;
+  DB.salaries = DB.salaries.filter(s => s.id !== id);
+  saveDB(); renderSalaryTable(); renderTeachers(); toast('Salary record deleted', 'info');
+}
+
+/* =========================================================
+   REPORTS
+   ========================================================= */
+function renderReports(){
+  const m = $('#repMonth').value || thisMonth();
+
+  const collected = sumFees(f => f.month === m);
+  const salaries = sumSalaries(s => s.month === m);
+  const expected = DB.students.reduce((a, s) => a + (Number(s.monthlyFee) || 0), 0);
+  const paidIds = new Set(DB.fees.filter(f => f.month === m).map(f => f.studentId));
+
+  $('#repSummary').innerHTML = `
+    <div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))">
+      <div class="stat-card green">
+        <div class="stat-ico">💰</div>
+        <div><p>Collected</p><h3>${money(collected)}</h3><span class="sub">${monthLabel(m)}</span></div>
+      </div>
+      <div class="stat-card blue">
+        <div class="stat-ico">🎯</div>
+        <div><p>Expected</p><h3>${money(expected)}</h3><span class="sub">Full monthly target</span></div>
+      </div>
+      <div class="stat-card amber">
+        <div class="stat-ico">⏳</div>
+        <div><p>Pending</p><h3>${money(Math.max(0, expected - collected))}</h3>
+        <span class="sub">${DB.students.length - paidIds.size} students unpaid</span></div>
+      </div>
+      <div class="stat-card purple">
+        <div class="stat-ico">👨‍🏫</div>
+        <div><p>Salaries Paid</p><h3>${money(salaries)}</h3><span class="sub">${monthLabel(m)}</span></div>
+      </div>
+      <div class="stat-card teal">
+        <div class="stat-ico">📈</div>
+        <div><p>Net</p><h3>${money(collected - salaries)}</h3><span class="sub">Collection − Salaries</span></div>
+      </div>
+    </div>`;
+
+  /* Class-wise */
+  const classes = allClasses();
+  const body = $('#repClassBody');
+
+  if(!classes.length){
+    body.innerHTML = emptyRow(6, 'No classes yet.');
+  }else{
+    let tStudents = 0, tPaid = 0, tExp = 0, tCol = 0;
+    body.innerHTML = classes.map(c => {
+      const st = DB.students.filter(s => s.className === c);
+      const exp = st.reduce((a, s) => a + (Number(s.monthlyFee) || 0), 0);
+      const col = sumFees(f => f.month === m && f.className === c);
+      const paidSet = new Set(DB.fees.filter(f => f.month === m && f.className === c).map(f => f.studentId));
+      const paid = st.filter(s => paidSet.has(s.id)).length;
+      const pending = Math.max(0, exp - col);
+
+      tStudents += st.length; tPaid += paid; tExp += exp; tCol += col;
+
+      return `<tr>
+        <td><span class="pill">${esc(c)}</span></td>
+        <td>${st.length}</td>
+        <td>${paid}</td>
+        <td>${money(exp)}</td>
+        <td><strong style="color:#15803d">${money(col)}</strong></td>
+        <td><strong style="color:${pending ? '#b91c1c' : '#15803d'}">${money(pending)}</strong></td>
+      </tr>`;
+    }).join('') + `
+      <tfoot>
+        <tr>
+          <td>Total</td><td>${tStudents}</td><td>${tPaid}</td>
+          <td>${money(tExp)}</td><td>${money(tCol)}</td>
+          <td>${money(Math.max(0, tExp - tCol))}</td>
+        </tr>
+      </tfoot>`;
+  }
+
+  /* Pending students */
+  const pending = DB.students
+    .filter(s => !paidIds.has(s.id))
+    .sort((a, b) => (a.className || '').localeCompare(b.className || '') || a.name.localeCompare(b.name));
+
+  const pBody = $('#repPending');
+  if(!pending.length){
+    pBody.innerHTML = emptyRow(6, `🎉 All students have paid for ${monthLabel(m)}.`);
+  }else{
+    pBody.innerHTML = pending.map((s, i) => `
+      <tr>
+        <td>${i + 1}</td>
+        <td><strong>${esc(s.name)}</strong></td>
+        <td>${esc(s.father)}</td>
+        <td><span class="pill">${esc(s.className)}</span></td>
+        <td>${esc(s.phone)}</td>
+        <td>${money(s.monthlyFee)}</td>
+      </tr>`).join('');
+  }
+}
+
+/* =========================================================
+   BACKUP / RESTORE
+   ========================================================= */
+function exportData(){
+  const blob = new Blob([JSON.stringify(DB, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'academy-backup-' + today() + '.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast('Backup downloaded');
+}
+
+function importData(ev){
+  const file = ev.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try{
+      const data = JSON.parse(e.target.result);
+      if(!data || typeof data !== 'object') throw new Error('Invalid file');
+      if(!confirm('This will REPLACE all current data. Continue?')) return;
+      DB = Object.assign({students:[],fees:[],attendance:[],teachers:[],salaries:[]}, data);
+      saveDB();
+      refreshSelects();
+      go(currentPage);
+      toast('Backup restored successfully');
+    }catch(err){
+      toast('Invalid backup file', 'err');
+    }
+  };
+  reader.readAsText(file);
+  ev.target.value = '';
+}
+
+function resetAll(){
+  if(!confirm('Delete ALL data (students, fees, attendance, teachers)?\n\nThis cannot be undone.')) return;
+  if(!confirm('Are you absolutely sure? Click OK to permanently erase everything.')) return;
+  DB = { students: [], fees: [], attendance: [], teachers: [], salaries: [] };
+  saveDB();
+  refreshSelects();
+  go('dashboard');
+  toast('All data cleared', 'info');
+}
+
+/* =========================================================
+   EVENT BINDINGS
+   ========================================================= */
+function bindEvents(){
+
+  /* Navigation */
+  $$('.nav-item').forEach(btn => {
+    btn.addEventListener('click', () => go(btn.dataset.page));
+  });
+
+  /* Student form */
+  $('#studentForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const id = $('#stuId').value;
+    const data = {
+      name: $('#stuName').value.trim(),
+      father: $('#stuFather').value.trim(),
+      phone: $('#stuPhone').value.trim(),
+      className: $('#stuClass').value.trim(),
+      monthlyFee: Number($('#stuFee').value) || 0,
+      admissionDate: $('#stuDate').value || today()
+    };
+    if(!data.name || !data.father || !data.phone || !data.className){
+      return toast('Please fill all required fields', 'err');
+    }
+
+    if(id){
+      const s = DB.students.find(x => x.id === id);
+      Object.assign(s, data);
+      toast('Student updated successfully');
+    }else{
+      DB.students.push(Object.assign({ id: uid(), createdAt: new Date().toISOString() }, data));
+      toast('Student added successfully');
+    }
+
+    saveDB();
+    resetStudentForm();
+    refreshSelects();
+    renderStudents();
+  });
+
+  /* Fee form */
+  $('#feeForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const sid = $('#feeStudent').value;
+    const st = DB.students.find(s => s.id === sid);
+    if(!st) return toast('Please select a student', 'err');
+
+    const month = $('#feeMonth').value;
+    if(!month) return toast('Please select fee month', 'err');
+
+    const amount = Number($('#feeAmount').value);
+    if(!amount || amount <= 0) return toast('Enter a valid amount', 'err');
+
+    const date = $('#feeDate').value || today();
+
+    const dup = DB.fees.find(f => f.studentId === sid && f.month === month);
+    if(dup){
+      const ok = confirm(`${st.name} already paid ${money(dup.amount)} for ${monthLabel(month)}.\n\nAdd this as an extra payment?`);
+      if(!ok) return;
+    }
+
+    DB.fees.push({
+      id: uid(),
+      studentId: st.id,
+      name: st.name,
+      father: st.father,
+      className: st.className,
+      month,
+      amount,
+      date,
+      method: $('#feeMethod').value,
+      note: $('#feeNote').value.trim(),
+      createdAt: new Date().toISOString()
+    });
+
+    saveDB();
+    toast(`Fee ${money(amount)} received from ${st.name}`);
+
+    $('#feeAmount').value = '';
+    $('#feeNote').value = '';
+    renderFeeTable();
+    onFeeStudentChange();
+    renderDashboard();
+  });
+
+  /* Teacher form */
+  $('#teacherForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const id = $('#tId').value;
+    const data = {
+      name: $('#tName').value.trim(),
+      subject: $('#tSubject').value.trim(),
+      phone: $('#tPhone').value.trim(),
+      salary: Number($('#tSalary').value) || 0
+    };
+    if(!data.name || !data.subject) return toast('Name and subject are required', 'err');
+
+    if(id){
+      const t = DB.teachers.find(x => x.id === id);
+      Object.assign(t, data);
+      toast('Teacher updated');
+    }else{
+      DB.teachers.push(Object.assign({ id: uid(), createdAt: new Date().toISOString() }, data));
+      toast('Teacher added');
+    }
+
+    saveDB();
+    resetTeacherForm();
+    fillTeacherSelect();
+    renderTeachers();
+  });
+
+  /* Salary form */
+  $('#salaryForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const tid = $('#salTeacher').value;
+    const t = DB.teachers.find(x => x.id === tid);
+    if(!t) return toast('Please select a teacher', 'err');
+
+    const month = $('#salMonth').value;
+    if(!month) return toast('Please select salary month', 'err');
+
+    const amount = Number($('#salAmount').value);
+    if(!amount || amount <= 0) return toast('Enter a valid amount', 'err');
+
+    DB.salaries.push({
+      id: uid(),
+      teacherId: t.id,
+      name: t.name,
+      subject: t.subject,
+      month,
+      amount,
+      date: $('#salDate').value || today(),
+      note: $('#salNote').value.trim(),
+      createdAt: new Date().toISOString()
+    });
+
+    saveDB();
+    toast(`Salary ${money(amount)} paid to ${t.name}`);
+    $('#salAmount').value = '';
+    $('#salNote').value = '';
+    renderSalaryTable();
+    renderTeachers();
+  });
+}
+
+/* =========================================================
+   INIT
+   ========================================================= */
+function init(){
+  loadDB();
+
+  /* Default values */
+  $('#stuDate').value = today();
+  $('#attDate').value = today();
+  $('#feeDate').value = today();
+  $('#feeMonth').value = thisMonth();
+  $('#dashMonth').value = thisMonth();
+  $('#salDate').value = today();
+  $('#salMonth').value = thisMonth();
+  $('#repMonth').value = thisMonth();
+  $('#classDetailMonth').value = thisMonth();
+  $('#todayChip').textContent = new Date().toLocaleDateString('en-US', {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+  });
+
+  bindEvents();
+  refreshSelects();
+  go('dashboard');
+
+  console.log('%cAcademy Pro ready ✔', 'color:#4f46e5;font-weight:bold;font-size:14px');
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
